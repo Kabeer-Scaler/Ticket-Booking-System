@@ -1,0 +1,95 @@
++----------------------+          +----------------------+
+|      AdminService    |          |    BookingService    |
++----------------------+          +----------------------+
+| +registerUser(user)  |          | +showTheatre(city)   |
+| +addMovie(movie)     |          | +showMovies(city)    |
+| +addTheatre(theatre) |          | +showShowsForMovie() |
+| +addShow(show)       |          | +showShowsForTheatre()|
+| +configurePricingRules()|       | +showSeatMap()        |
++----------------------+          | +bookTickets()       |
+               | uses            | +cancelTicket()      |
+               v                  +----------------------+
++----------------------+                     |
+|  UserRepository      |                     | uses
++----------------------+                     v
+| +save(User)          |          +----------------------+
+| +findByEmail()       |          |   ShowRepository     |
++----------------------+          +----------------------+
+                                   | +save(Show)          |
++----------------------+          | +findById()          |
+|  MovieRepository     |          | +findByCity()        |
++----------------------+          | +findByMovieInCity() |
+| +save(Movie)         |          | +findByTheatre()     |
+| +findById()          |          +----------------------+
++----------------------+                     |
+                                              | uses
++----------------------+          +----------------------+ v
+|  TheatreRepository   |          |  TicketRepository    |
++----------------------+          +----------------------+
+| +save(Theatre)       |          | +save(Ticket)        |
+| +findById()          |          | +findById()          |
++----------------------+          +----------------------+
+
++----------------------+          +----------------------+          +----------------------+
+|     PricingService   |          |   PaymentService     |          |   PricingRule        |
++----------------------+          +----------------------+          +----------------------+
+| +setPricingRules()   |          | +charge()            |          | +apply(context,price)|
+| +calculateSeatPrice()|          | +refund()            |          +----------------------+
++----------------------+          +----------------------+
+          ^                              ^
+          | depends                     | depends
++----------------------+          +----------------------+          +----------------------+
+| DemandPricingRule    |          | UPIPaymentMethod     |          | CardPaymentMethod    |
++----------------------+          +----------------------+          +----------------------+
+| +apply()             |          | +charge()            |          | +charge()            |
++----------------------+          | +refund()            |          | +refund()            |
+                                  +----------------------+          +----------------------+
+
++----------------------------------------------------------+
+|                         Show                             |
++----------------------------------------------------------+
+| +holdSeats()                                              |
+| +confirmHeldSeats()                                       |
+| +releaseHeldSeats()                                       |
+| +getSeatMap()                                             |
++----------------------------------------------------------+
+           |                                                     
+           | association                                        
+           v                                                     
++----------------------+          +----------------------+          +----------------------+
+|      Theatre         |<>--------|         Hall         |<>--------|        Seat          |
++----------------------+  aggregate +----------------------+ compose +----------------------+
+| +getBasePrice()      |          | +getSeats()          |        | -seatId              |
++----------------------+          +----------------------+        | -type                |
+                                                                +----------------------+
+           ^
+           | composition
+           v
++----------------------+
+|   SeatInventory      |
++----------------------+
+| +getSeat()           |
+| +getStatus()         |
++----------------------+
+           |
+           | composition
+           v
++----------------------+
+|       Seat           |
++----------------------+
+| -seatId              |
+| -type                |
++----------------------+
+
++----------------------+          +----------------------+
+|       Ticket         |          |        User          |
++----------------------+          +----------------------+
+| -ticketId            |          | -userId              |
+| -seatIds             |          | -email               |
+| -amountPaid          |          | -name                |
+| -paymentMode         |          +----------------------+
+| +cancel()            |
++----------------------+
+           | association
+           v
+(associated with the Show box above)
